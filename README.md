@@ -114,3 +114,18 @@ Database health endpoints:
 - http://127.0.0.1:8000/api/v1/health/summary
 
 See docs/DATABASE.md for database documentation.
+
+## Phase 4 - Authentication and RBAC
+
+Implemented JWT authentication, Argon2id password hashing,
+refresh token rotation, session revocation, protected routes,
+workspace isolation and role-based administrative access.
+
+Create the initial superadmin:
+
+    cd backend
+    python -m alembic upgrade head
+    python -m app.core.seed
+    python -m app.core.create_superadmin
+
+See docs/AUTHENTICATION.md for details.

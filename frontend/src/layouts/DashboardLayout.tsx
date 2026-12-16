@@ -1,4 +1,5 @@
 ﻿import { useState, type ReactNode } from "react";
+import { Outlet, useLocation, useNavigate } from "react-router-dom";
 import {
   BrainCircuit,
   LayoutDashboard,
@@ -13,6 +14,8 @@ import {
   X,
 } from "lucide-react";
 
+import UserMenu from "../components/UserMenu";
+
 const navigation = [
   { name: "Overview", icon: LayoutDashboard },
   { name: "Datasets", icon: Database },
@@ -25,11 +28,20 @@ const navigation = [
 ];
 
 interface Props {
-  children: ReactNode;
+  children?: ReactNode;
 }
 
 export default function DashboardLayout({ children }: Props) {
   const [mobileOpen, setMobileOpen] = useState(false);
+
+  const navigate = useNavigate();
+  const location = useLocation();
+
+  const isOverview = location.pathname === "/";
+
+  const pageTitle = location.pathname === "/admin/users"
+    ? "User Administration"
+    : "Overview";
 
   return (
     <div className="min-h-screen bg-slate-50">
@@ -51,12 +63,14 @@ export default function DashboardLayout({ children }: Props) {
       >
         <div className="flex items-center gap-3 border-b
           border-slate-100 p-6">
+
           <div className="rounded-xl bg-emerald-600 p-2.5 text-white">
             <BrainCircuit size={26} />
           </div>
 
           <div>
             <h1 className="text-lg font-bold">DataMind AI</h1>
+
             <p className="text-xs text-slate-500">
               Intelligence Platform
             </p>
@@ -72,6 +86,7 @@ export default function DashboardLayout({ children }: Props) {
         </div>
 
         <nav className="flex-1 space-y-1 p-4">
+
           <p className="mb-4 px-3 text-xs font-semibold
             tracking-wider text-slate-400">
             WORKSPACE
@@ -79,21 +94,33 @@ export default function DashboardLayout({ children }: Props) {
 
           {navigation.map((item, index) => {
             const Icon = item.icon;
+            const isActive = index === 0 && isOverview;
 
             return (
               <button
                 key={item.name}
                 disabled={index !== 0}
-                onClick={() => setMobileOpen(false)}
-                aria-current={index === 0 ? "page" : undefined}
+                onClick={() => {
+                  if (index === 0) {
+                    navigate("/");
+                  }
+
+                  setMobileOpen(false);
+                }}
+                aria-current={isActive ? "page" : undefined}
                 className={`flex w-full items-center gap-3
                   rounded-lg px-3 py-3 text-left text-sm
                   font-medium transition-colors
-                  ${index === 0
-                    ? "bg-emerald-50 text-emerald-700"
-                    : "cursor-not-allowed text-slate-400"}`}
+                  ${
+                    isActive
+                      ? "bg-emerald-50 text-emerald-700"
+                      : index === 0
+                        ? "text-slate-600 hover:bg-slate-50"
+                        : "cursor-not-allowed text-slate-400"
+                  }`}
               >
                 <Icon size={19} />
+
                 <span>{item.name}</span>
               </button>
             );
@@ -101,21 +128,26 @@ export default function DashboardLayout({ children }: Props) {
         </nav>
 
         <div className="m-4 rounded-xl bg-slate-50 p-4">
+
           <p className="text-xs font-semibold text-emerald-700">
             DEVELOPMENT BUILD
           </p>
+
           <p className="mt-1 text-xs text-slate-500">
-            Phase 3 - Database foundation
+            Phase 4 - Authentication & RBAC
           </p>
+
         </div>
       </aside>
 
       <div className="lg:ml-64">
-        <header className="sticky top-0 z-20 flex h-18
-          items-center justify-between border-b
-          border-slate-200 bg-white px-5 lg:px-8">
+
+        <header className="sticky top-0 z-20 flex min-h-18
+          items-center justify-between gap-3 border-b
+          border-slate-200 bg-white px-5 py-3 lg:px-8">
 
           <div className="flex items-center gap-3">
+
             <button
               aria-label="Open menu"
               className="lg:hidden"
@@ -125,27 +157,20 @@ export default function DashboardLayout({ children }: Props) {
             </button>
 
             <span className="font-semibold text-slate-700">
-              Workspace / Overview
+              Workspace / {pageTitle}
             </span>
+
           </div>
 
-          <div className="flex items-center gap-3">
-            <div className="hidden text-right sm:block">
-              <p className="text-sm font-semibold">Developer</p>
-              <p className="text-xs text-slate-500">Local workspace</p>
-            </div>
-            <div className="grid h-10 w-10 place-items-center
-              rounded-full bg-emerald-100 font-bold text-emerald-700">
-              D
-            </div>
-          </div>
+          <UserMenu />
+
         </header>
 
         <main className="p-5 lg:p-8">
-          {children}
+          {children ?? <Outlet />}
         </main>
+
       </div>
     </div>
   );
 }
-

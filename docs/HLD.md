@@ -36,3 +36,14 @@ SQLAlchemy, Psycopg and Alembic.
 
 The schema includes identity, workspace, dataset,
 machine learning and forecasting entities.
+
+## Phase 4 Authentication Architecture
+
+React authentication context manages access tokens in memory.
+FastAPI validates JWTs and active PostgreSQL sessions.
+
+Refresh sessions use opaque rotating tokens stored in
+HttpOnly cookies, with token hashes persisted in PostgreSQL.
+
+Role-based dependencies and workspace membership checks
+enforce authorization.

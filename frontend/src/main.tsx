@@ -1,6 +1,6 @@
 ﻿import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
-
+import AuthProvider from "./context/AuthProvider";
 import {
   QueryClient,
   QueryClientProvider,
@@ -21,7 +21,9 @@ const queryClient = new QueryClient({
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
     <QueryClientProvider client={queryClient}>
-      <App />
+      <AuthProvider>
+  <App />
+</AuthProvider>
     </QueryClientProvider>
   </StrictMode>,
 );
