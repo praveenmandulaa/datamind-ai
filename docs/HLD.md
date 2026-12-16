@@ -28,3 +28,11 @@ and cloud deployment.
 
 Frontend and FastAPI foundation implemented.
 Remaining components are planned.
+
+## Phase 3 Implementation
+
+PostgreSQL database integration is implemented through
+SQLAlchemy, Psycopg and Alembic.
+
+The schema includes identity, workspace, dataset,
+machine learning and forecasting entities.

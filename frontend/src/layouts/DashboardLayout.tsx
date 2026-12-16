@@ -105,7 +105,7 @@ export default function DashboardLayout({ children }: Props) {
             DEVELOPMENT BUILD
           </p>
           <p className="mt-1 text-xs text-slate-500">
-            Phase 2 - Application foundation
+            Phase 3 - Database foundation
           </p>
         </div>
       </aside>
@@ -148,3 +148,4 @@ export default function DashboardLayout({ children }: Props) {
     </div>
   );
 }
+

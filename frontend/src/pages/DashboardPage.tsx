@@ -1,4 +1,6 @@
-﻿import {
+﻿import { useQueryClient } from "@tanstack/react-query";
+import DatabaseStatus from "../components/DatabaseStatus";
+import {
   Database,
   BrainCircuit,
   TrendingUp,
@@ -56,6 +58,7 @@ const cards = [
 ];
 
 export default function DashboardPage() {
+  const queryClient = useQueryClient();
   const {
     data,
     isPending,
@@ -219,7 +222,10 @@ export default function DashboardPage() {
             <button
               aria-label="Refresh system status"
               disabled={isFetching}
-              onClick={() => refetch()}
+              onClick={() => {
+                void refetch();
+                void queryClient.invalidateQueries({ queryKey: ["database-health"] });
+              }}
               className="rounded-lg p-2 hover:bg-slate-100
                 disabled:opacity-50"
             >
@@ -253,7 +259,9 @@ export default function DashboardPage() {
               <span>{data?.environment ?? "-"}</span>
             </div>
 
-            {["PostgreSQL", "Redis", "MLflow"].map((service) => (
+            <DatabaseStatus />
+
+            {["Redis", "MLflow"].map((service) => (
               <div
                 key={service}
                 className="flex justify-between gap-2"
@@ -276,8 +284,9 @@ export default function DashboardPage() {
       </section>
 
       <footer className="text-center text-xs text-slate-400">
-        DataMind AI - Phase 2 Development Foundation
+        DataMind AI - Phase 3 Database Foundation
       </footer>
     </div>
   );
 }
+

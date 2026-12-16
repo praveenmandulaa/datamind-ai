@@ -29,3 +29,16 @@ GET /api/v1/health
 
 Environment variables are loaded using Pydantic Settings.
 Secrets must not be committed to Git.
+
+## Phase 3 Database Layer
+
+- app/core/database.py: engine and session management
+- app/models/: SQLAlchemy database entities
+- app/repositories/: database access
+- app/services/database_service.py: readiness checks
+- alembic/: versioned database migrations
+
+Additional API endpoints:
+
+GET /api/v1/health/database
+GET /api/v1/health/summary

@@ -90,3 +90,27 @@ generative AI and deployment will be implemented
 in subsequent phases.
 
 The dashboard currently uses illustrative sample data.
+
+## Phase 3 - PostgreSQL Database Foundation
+
+Database integration uses PostgreSQL, SQLAlchemy,
+Psycopg and Alembic.
+
+Configure database credentials in backend/.env.
+
+From the backend directory:
+
+    python -m pip install -r requirements.txt
+    python -m alembic upgrade head
+    python -m app.core.seed
+
+Alternatively, from the project root:
+
+    powershell -ExecutionPolicy Bypass -File .\scripts\migrate-database.ps1
+
+Database health endpoints:
+
+- http://127.0.0.1:8000/api/v1/health/database
+- http://127.0.0.1:8000/api/v1/health/summary
+
+See docs/DATABASE.md for database documentation.
