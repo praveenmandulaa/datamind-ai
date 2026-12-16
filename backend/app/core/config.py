@@ -32,6 +32,14 @@ class Settings(BaseSettings):
     DB_POOL_TIMEOUT: int = 30
     DB_POOL_RECYCLE: int = 1800
 
+    JWT_SECRET: SecretStr
+    JWT_ISSUER: str = "datamind-ai"
+    JWT_AUDIENCE: str = "datamind-api"
+    ACCESS_TOKEN_MINUTES: int = 15
+    REFRESH_TOKEN_DAYS: int = 7
+    COOKIE_SECURE: bool = False
+    ALLOW_REGISTRATION: bool = True
+
     model_config = SettingsConfigDict(
         env_file=BASE_DIR / ".env",
         env_file_encoding="utf-8",

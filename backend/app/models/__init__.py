@@ -7,10 +7,12 @@ from app.models.machine_learning import (
     ModelVersion,
 )
 from app.models.prediction import Prediction
+from app.models.refresh_session import RefreshSession
 from app.models.user import Role, User, UserRole
 from app.models.workspace import Workspace, WorkspaceMember
 
 __all__ = [
+    "RefreshSession",
     "Base",
     "User",
     "Role",

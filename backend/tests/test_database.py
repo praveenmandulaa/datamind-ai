@@ -36,7 +36,7 @@ def test_database_password_is_masked():
 
 
 def test_total_registered_models():
-    assert len(Base.metadata.tables) == 13
+    assert len(Base.metadata.tables) == 14
 
 
 def test_required_tables():
@@ -54,6 +54,7 @@ def test_required_tables():
         "predictions",
         "forecasts",
         "forecast_points",
+        "refresh_sessions",
     }
 
     assert set(Base.metadata.tables) == expected

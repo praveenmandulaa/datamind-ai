@@ -42,3 +42,28 @@ Additional API endpoints:
 
 GET /api/v1/health/database
 GET /api/v1/health/summary
+
+## Phase 4 Authentication Components
+
+- app/core/security.py
+- app/core/dependencies.py
+- app/core/create_superadmin.py
+- app/models/refresh_session.py
+- app/repositories/user_repository.py
+- app/services/auth_service.py
+- app/services/workspace_service.py
+- app/api/v1/endpoints/auth.py
+- app/api/v1/endpoints/users.py
+- app/api/v1/endpoints/admin.py
+- app/api/v1/endpoints/workspaces.py
+
+Frontend:
+
+- AuthContext
+- AuthProvider
+- ProtectedRoute
+- LoginPage
+- ForbiddenPage
+- AdminPage
+- UserMenu
+- Axios authentication interceptors
