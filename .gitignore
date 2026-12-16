@@ -54,3 +54,11 @@ logs/
 # Local databases
 *.sqlite3
 *.db
+
+# Private dataset storage
+/backend/storage/datasets/
+/backend/storage/temp/
+
+# Private dataset storage
+/backend/storage/datasets/
+/backend/storage/temp/

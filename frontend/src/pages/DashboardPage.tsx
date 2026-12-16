@@ -1,4 +1,5 @@
-﻿import { useQueryClient } from "@tanstack/react-query";
+import api from "../services/api";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import DatabaseStatus from "../components/DatabaseStatus";
 import {
   Database,
@@ -20,15 +21,6 @@ import {
 } from "recharts";
 
 import { useHealth } from "../hooks/useHealth";
-
-const sampleData = [
-  { month: "Jan", revenue: 120000 },
-  { month: "Feb", revenue: 145000 },
-  { month: "Mar", revenue: 135000 },
-  { month: "Apr", revenue: 180000 },
-  { month: "May", revenue: 195000 },
-  { month: "Jun", revenue: 210000 },
-];
 
 const cards = [
   {
@@ -59,6 +51,8 @@ const cards = [
 
 export default function DashboardPage() {
   const queryClient = useQueryClient();
+  const overview = useQuery({queryKey:["overview"],queryFn:async()=> (await api.get<{datasets:number;models:number;predictions:number;experiments:number;workspaces:{name:string;datasets:number}[]}>("/overview")).data});
+  const counts = [overview.data?.datasets,overview.data?.models,overview.data?.predictions,overview.data?.experiments];
   const {
     data,
     isPending,
@@ -73,9 +67,7 @@ export default function DashboardPage() {
   return (
     <div className="space-y-7">
 
-      <section className="rounded-2xl bg-gradient-to-br
-        from-emerald-800 to-emerald-600 p-7 text-white
-        shadow-sm lg:p-9">
+      <section className="premium-hero">
 
         <p className="text-sm font-medium text-emerald-100">
           DATAMIND AI WORKSPACE
@@ -107,7 +99,7 @@ export default function DashboardPage() {
       <section className="grid grid-cols-1 gap-5
         sm:grid-cols-2 xl:grid-cols-4">
 
-        {cards.map((card) => {
+        {cards.map((card, index) => {
           const Icon = card.icon;
 
           return (
@@ -128,11 +120,11 @@ export default function DashboardPage() {
               </div>
 
               <p className="mt-3 text-3xl font-bold">
-                {card.value}
+                {counts[index] ?? "—"}
               </p>
 
               <p className="mt-2 text-xs text-slate-500">
-                {card.description}
+                {overview.isError ? "Unable to load" : "Accessible workspaces"}
               </p>
             </article>
           );
@@ -148,22 +140,22 @@ export default function DashboardPage() {
             justify-between gap-3">
             <div>
               <h3 className="text-lg font-semibold">
-                Revenue Overview
+                Datasets by workspace
               </h3>
               <p className="text-sm text-slate-500">
-                Illustrative sample sales data
+                Live dataset counts
               </p>
             </div>
 
             <span className="rounded-full bg-slate-100
               px-3 py-1 text-xs text-slate-600">
-              Demo data
+              Live data
             </span>
           </div>
 
           <div className="h-72 w-full">
             <ResponsiveContainer width="100%" height="100%">
-              <AreaChart data={sampleData}>
+              <AreaChart data={overview.data?.workspaces ?? []}>
                 <defs>
                   <linearGradient
                     id="revenueGradient"
@@ -188,11 +180,11 @@ export default function DashboardPage() {
                   stroke="#e2e8f0"
                 />
 
-                <XAxis dataKey="month" />
+                <XAxis dataKey="name" />
 
                 <YAxis
                   tickFormatter={(value) =>
-                    `${Number(value) / 1000}k`
+                    `${Number(value)}`
                   }
                 />
 
@@ -200,7 +192,7 @@ export default function DashboardPage() {
 
                 <Area
                   type="monotone"
-                  dataKey="revenue"
+                  dataKey="datasets"
                   stroke="#059669"
                   strokeWidth={3}
                   fill="url(#revenueGradient)"
@@ -224,6 +216,7 @@ export default function DashboardPage() {
               disabled={isFetching}
               onClick={() => {
                 void refetch();
+                void overview.refetch();
                 void queryClient.invalidateQueries({ queryKey: ["database-health"] });
               }}
               className="rounded-lg p-2 hover:bg-slate-100
@@ -284,7 +277,7 @@ export default function DashboardPage() {
       </section>
 
       <footer className="text-center text-xs text-slate-400">
-        DataMind AI - Phase 3 Database Foundation
+        DataMind AI · Business Intelligence Workspace
       </footer>
     </div>
   );

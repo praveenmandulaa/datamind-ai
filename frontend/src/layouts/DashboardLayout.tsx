@@ -1,4 +1,4 @@
-﻿import { useState, type ReactNode } from "react";
+import { useState, useEffect, type ReactNode } from "react";
 import { Outlet, useLocation, useNavigate } from "react-router-dom";
 import {
   BrainCircuit,
@@ -24,7 +24,8 @@ const navigation = [
   { name: "Forecasting", icon: TrendingUp },
   { name: "AI Assistant", icon: Bot },
   { name: "Model Registry", icon: Layers },
-  { name: "Settings", icon: Settings },
+  { name: "Batch Upload", icon: Settings },
+  { name: "Cleaning", icon: Database },
 ];
 
 interface Props {
@@ -32,16 +33,15 @@ interface Props {
 }
 
 export default function DashboardLayout({ children }: Props) {
+  const [dark, setDark] = useState(() => localStorage.getItem('datamind.theme') === 'dark');
+  useEffect(() => { document.documentElement.dataset.theme = dark ? 'dark' : 'light'; localStorage.setItem('datamind.theme',dark?'dark':'light'); return () => { delete document.documentElement.dataset.theme; }; }, [dark]);
   const [mobileOpen, setMobileOpen] = useState(false);
 
   const navigate = useNavigate();
   const location = useLocation();
 
-  const isOverview = location.pathname === "/";
-
-  const pageTitle = location.pathname === "/admin/users"
-    ? "User Administration"
-    : "Overview";
+  const paths = ["/", "/datasets", "/analytics", "/training", "/forecasting", "/assistant", "/registry", "/batch", "/cleaning"];
+  const pageTitle = location.pathname === "/admin/users" ? "User Administration" : navigation[paths.indexOf(location.pathname)]?.name ?? "Overview";
 
   return (
     <div className="min-h-screen bg-slate-50">
@@ -85,7 +85,7 @@ export default function DashboardLayout({ children }: Props) {
           </button>
         </div>
 
-        <nav className="flex-1 space-y-1 p-4">
+        <nav className="flex-1 overflow-y-auto space-y-1 p-4">
 
           <p className="mb-4 px-3 text-xs font-semibold
             tracking-wider text-slate-400">
@@ -94,19 +94,9 @@ export default function DashboardLayout({ children }: Props) {
 
           {navigation.map((item, index) => {
             const Icon = item.icon;
-            const isActive = index === 0 && isOverview;
-
+            const isActive = location.pathname === paths[index];
             return (
-              <button
-                key={item.name}
-                disabled={index !== 0}
-                onClick={() => {
-                  if (index === 0) {
-                    navigate("/");
-                  }
-
-                  setMobileOpen(false);
-                }}
+              <button key={item.name} onClick={() => { navigate(paths[index]); setMobileOpen(false); }}
                 aria-current={isActive ? "page" : undefined}
                 className={`flex w-full items-center gap-3
                   rounded-lg px-3 py-3 text-left text-sm
@@ -114,9 +104,7 @@ export default function DashboardLayout({ children }: Props) {
                   ${
                     isActive
                       ? "bg-emerald-50 text-emerald-700"
-                      : index === 0
-                        ? "text-slate-600 hover:bg-slate-50"
-                        : "cursor-not-allowed text-slate-400"
+                      : "text-slate-600 hover:bg-slate-50"
                   }`}
               >
                 <Icon size={19} />
@@ -134,7 +122,7 @@ export default function DashboardLayout({ children }: Props) {
           </p>
 
           <p className="mt-1 text-xs text-slate-500">
-            Phase 4 - Authentication & RBAC
+            Intelligence development build
           </p>
 
         </div>
@@ -162,7 +150,7 @@ export default function DashboardLayout({ children }: Props) {
 
           </div>
 
-          <UserMenu />
+          <div className="flex items-center gap-3"><button className="secondary-action" onClick={()=>setDark(v=>!v)} aria-pressed={dark}>{dark?"Light":"Dark"} mode</button><UserMenu /></div>
 
         </header>
 
