@@ -1,0 +1,49 @@
+name: DataMind CI
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  backend:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_DB: datamind_ai_test
+          POSTGRES_USER: datamind_app
+          POSTGRES_PASSWORD: ci-only-password
+        ports: [5432:5432]
+        options: --health-cmd pg_isready --health-interval 10s --health-timeout 5s --health-retries 5
+    defaults:
+      run:
+        working-directory: backend
+    env:
+      DB_HOST: localhost
+      DB_NAME: datamind_ai_test
+      DB_USER: datamind_app
+      DB_PASSWORD: ci-only-password
+      JWT_SECRET: ci-only-secret-not-for-production-1234567890
+      RUN_AUTH_INTEGRATION: '1'
+      RUN_DB_INTEGRATION: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - run: pip install -r requirements.txt -r requirements-advanced.txt -r requirements-llm.txt
+      - run: python -m alembic upgrade head
+      - run: python -m app.core.seed
+      - run: python -m pytest -q -rs
+  frontend:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run build

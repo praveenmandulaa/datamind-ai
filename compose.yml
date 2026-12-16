@@ -1,0 +1,77 @@
+name: datamind-ai
+x-backend: &backend
+  build:
+    context: ./backend
+    target: runtime
+  env_file: .env.docker
+  environment:
+    DB_HOST: ${DOCKER_DB_HOST:-host.docker.internal}
+    DB_PORT: ${DOCKER_DB_PORT:-5432}
+    DEBUG: "false"
+    APP_ENV: production
+    CORS_ORIGINS: '["http://localhost:8080","http://127.0.0.1:8080"]'
+  volumes:
+    - ./backend/storage:/app/storage
+services:
+  backend:
+    <<: *backend
+    restart: unless-stopped
+    healthcheck:
+      test: [CMD, python, -c, "import urllib.request; from app.core.database import check_database_connection; assert check_database_connection(); urllib.request.urlopen('http://localhost:8000/api/v1/health', timeout=5)"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 30s
+  frontend:
+    build: ./frontend
+    ports: ["127.0.0.1:8080:80"]
+    depends_on:
+      backend:
+        condition: service_healthy
+    restart: unless-stopped
+  db:
+    image: postgres:17
+    profiles: [database]
+    environment:
+      POSTGRES_DB: ${DB_NAME:-datamind_ai_db}
+      POSTGRES_USER: ${DB_USER:-datamind_app}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in .env.docker}
+    volumes: [postgres_data:/var/lib/postgresql/data]
+    healthcheck:
+      test: [CMD-SHELL, 'pg_isready -U "$$POSTGRES_USER" -d "$$POSTGRES_DB"']
+      interval: 10s
+      timeout: 5s
+      retries: 10
+  redis:
+    image: redis:7-alpine
+    profiles: [jobs]
+    command: [redis-server, --appendonly, "yes", --maxmemory, 128mb, --maxmemory-policy, noeviction]
+    volumes: [redis_data:/data]
+    healthcheck:
+      test: [CMD, redis-cli, ping]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+  worker:
+    <<: *backend
+    profiles: [jobs]
+    build:
+      context: ./backend
+      target: worker
+    command: [celery, -A, app.core.celery_app, worker, --loglevel=INFO, --concurrency=1, --pool=solo]
+    depends_on:
+      redis:
+        condition: service_healthy
+  mlflow:
+    profiles: [tracking]
+    build:
+      context: ./backend
+      target: worker
+    command: [mlflow, server, --host, 0.0.0.0, --port, "5000", --backend-store-uri, sqlite:////tracking/mlflow.db, --artifacts-destination, /tracking/artifacts, --allowed-hosts, "mlflow:5000,localhost:5000,127.0.0.1:5000"]
+    volumes: [tracking_data:/tracking]
+    ports: ["127.0.0.1:5000:5000"]
+    user: "0:0"
+volumes:
+  postgres_data:
+  redis_data:
+  tracking_data:

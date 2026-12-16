@@ -62,3 +62,29 @@ logs/
 # Private dataset storage
 /backend/storage/datasets/
 /backend/storage/temp/
+
+# Safe environment templates
+!.env.docker.example
+
+# Local backup files
+*.bak
+*.backup
+*.dump
+*.sql.gz
+/backups/
+
+# Private application storage
+/backend/storage/models/
+/backend/storage/uploads/
+/backend/storage/exports/
+
+# Local development context
+phase*-context.txt
+
+# Local MLflow storage
+/tracking/
+mlflow.db*
+
+# Test reports
+test-results/
+playwright-report/
